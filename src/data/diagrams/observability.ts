@@ -1,0 +1,196 @@
+import { arrow, box, path, pill, svg, text, zone, type Diagram } from "./kit";
+
+// Observability diagrams (Grafana + Loki module). Used by src/data/lessons/observability*.ts
+
+/** a smooth little line chart inside a panel, as an SVG path */
+const chart = (x0: number, x1: number, f: (t: number) => number, n = 40) =>
+  Array.from({ length: n + 1 }, (_, i) => `${i ? "L" : "M"}${(x0 + ((x1 - x0) * i) / n).toFixed(1)} ${f(i / n).toFixed(1)}`).join("");
+
+const TRACE: [string, number, number, "cyan" | "violet" | "danger"][] = [
+  ["web · 40 ms", 560, 16, "cyan"],
+  ["orders · 30 ms", 576, 12, "violet"],
+  ["payments · 3000 ms ✗", 588, 170, "danger"],
+];
+
+const STREAMS: [string, string, "amber" | "danger" | "cyan"][] = [
+  ['{app="orders", level="info"}', "stream 1 · lots of lines", "amber"],
+  ['{app="orders", level="error"}', "stream 2", "danger"],
+  ['{app="payments", level="info"}', "stream 3", "cyan"],
+];
+
+const LOGQL: [string, string, "violet" | "amber" | "cyan" | "pink" | "ok"][] = [
+  ['{app="orders"}', "pick streams\nuses the index", "violet"],
+  ['|= "timeout"', "filter text\nfast grep", "amber"],
+  ["| json", "parse fields\njson · logfmt", "cyan"],
+  ["| status>=500", "filter fields\nstatus, duration", "pink"],
+  ["| line_format", "reshape\nthe output line", "ok"],
+];
+
+export const D_OBSERVABILITY: Record<string, Diagram> = {
+  "obs-three-signals": {
+    title: "One slow order, three signals",
+    caption: "The metric says something is wrong, the trace says where, the log says why. You want all three, joined by the same labels.",
+    svg: svg(800, 310, "Logs, metrics and traces for the same failing order, and the order you read them in",
+      box(20, 20, 240, 210, { tone: "amber" }),
+      text(40, 48, "📜 Logs", { bold: true }),
+      text(40, 80, "19:42:07 level=error\norder=88121\nmsg=\"payments timeout\"\nversion=2.8.0", { cls: "mono" }),
+      pill(140, 205, "stored in Loki", "amber"),
+
+      box(280, 20, 240, 210, { tone: "cyan" }),
+      text(300, 48, "📈 Metrics", { bold: true }),
+      text(300, 70, "checkout 5xx per minute", { cls: "tiny" }),
+      path(chart(300, 500, (t) => (t < 0.55 ? 170 - 4 * Math.sin(t * 30) : 170 - 80 * Math.min(1, (t - 0.55) * 6) - 3 * Math.sin(t * 40))), { tone: "danger", head: false }),
+      text(300, 188, "2/min", { cls: "tiny" }),
+      text(500, 112, "140/min", { cls: "tiny", anchor: "end", tone: "danger" }),
+      pill(400, 205, "stored in Prometheus", "cyan"),
+
+      box(540, 20, 240, 210, { tone: "violet" }),
+      text(560, 48, "🧵 Traces · order 88121", { bold: true }),
+      ...TRACE.map(([label, x, w, tone], i) => text(560, 78 + i * 38, label, { cls: "tiny", tone: tone === "danger" ? "danger" : undefined }) + box(x, 84 + i * 38, w, 14, { tone, r: 4 })),
+      pill(660, 205, "stored in Tempo", "violet"),
+
+      pill(140, 278, "① metric: something is wrong", "cyan"),
+      arrow(253, 278, 276, 278),
+      pill(400, 278, "② trace: it's the payments call", "violet"),
+      arrow(523, 278, 550, 278),
+      pill(660, 278, "③ log: timeout, only v2.8.0", "amber"),
+    ),
+  },
+
+  "obs-lgtm-stack": {
+    title: "The Grafana (LGTM) stack",
+    caption: "Alloy collects all three signals and labels them. Loki, Prometheus/Mimir and Tempo each store one. Grafana stores nothing: it queries them all and sends the alerts.",
+    svg: svg(800, 340, "Apps send logs, metrics and traces to Alloy, which ships them to Loki, Prometheus and Tempo; Grafana queries all three and alerts",
+      text(80, 30, "apps", { cls: "tiny", anchor: "middle", bold: true }),
+      text(250, 30, "collect", { cls: "tiny", anchor: "middle", bold: true }),
+      text(455, 30, "store", { cls: "tiny", anchor: "middle", bold: true }),
+      text(690, 30, "see & alert", { cls: "tiny", anchor: "middle", bold: true }),
+      ...["web", "orders", "payments"].map((a, i) => box(20, 50 + i * 95, 120, 70, { label: a, sub: "OpenTelemetry" })),
+      box(190, 50, 120, 260, { tone: "violet", label: "Alloy", sub: "reads logs\nscrapes metrics\nreceives traces\n\nadds labels:\napp · env · cluster" }),
+      ...[0, 1, 2].map((i) => arrow(142, 85 + i * 95, 188, 85 + i * 95, { flow: true, tone: "violet" })),
+      box(370, 50, 170, 70, { tone: "amber", label: "Loki", sub: "logs · LogQL" }),
+      box(370, 145, 170, 70, { tone: "cyan", label: "Prometheus / Mimir", sub: "metrics · PromQL" }),
+      box(370, 240, 170, 70, { tone: "pink", label: "Tempo", sub: "traces · TraceQL" }),
+      arrow(312, 85, 368, 85, { flow: true, tone: "amber" }),
+      arrow(312, 180, 368, 180, { flow: true, tone: "cyan" }),
+      arrow(312, 275, 368, 275, { flow: true, tone: "pink" }),
+      box(600, 50, 180, 165, { tone: "ok", label: "Grafana", sub: "dashboards\nExplore\nalert rules\n\nstores nothing" }),
+      arrow(542, 85, 598, 100),
+      arrow(542, 180, 598, 140),
+      path("M542 275C575 275 570 190 598 180", {}),
+      box(600, 240, 180, 70, { tone: "danger", label: "🔔 Alerts", sub: "Slack · Teams · pager" }),
+      arrow(690, 217, 690, 238, { tone: "danger" }),
+    ),
+  },
+
+  "loki-streams": {
+    title: "Streams: Loki indexes labels, not words",
+    caption: "Every unique set of labels is one stream. Loki indexes only those labels, and keeps each stream's text together in compressed chunks.",
+    svg: svg(800, 300, "Three label sets become three streams, each stored as compressed chunks; only the labels are indexed",
+      ...STREAMS.map(([labels, sub, tone], i) => box(20, 30 + i * 75, 310, 56, { tone, label: labels, sub, mono: true })),
+      ...STREAMS.map(([, , tone], i) => arrow(332, 58 + i * 75, 378, 58 + i * 75, { tone, flow: true })),
+      ...STREAMS.flatMap(([, , tone], i) =>
+        Array.from({ length: i === 0 ? 4 : 2 }, (_, k) => box(380 + k * 96, 38 + i * 75, 86, 40, { tone, r: 6, label: "chunk", sub: "gzip" })),
+      ),
+      pill(175, 272, "index = labels only (tiny)", "violet"),
+      pill(575, 272, "chunks = the log text, compressed in storage", "amber"),
+    ),
+  },
+
+  "loki-architecture": {
+    title: "Inside Loki: the write path and the read path",
+    caption: "Logs go in through the distributor and ingesters, and land as chunks in object storage. Queries are split by time and run in parallel by queriers.",
+    svg: svg(800, 330, "Write path: Alloy to distributor to ingester to object storage. Read path: Grafana to query frontend to querier, which reads ingesters and storage",
+      zone(10, 28, 540, 110, "write path", "amber"),
+      zone(10, 188, 540, 110, "read path", "cyan"),
+      box(20, 55, 130, 70, { tone: "violet", label: "Alloy", sub: "pushes logs" }),
+      box(190, 55, 150, 70, { tone: "amber", label: "Distributor", sub: "checks, routes\nby stream" }),
+      box(380, 55, 150, 70, { tone: "amber", label: "Ingester", sub: "builds chunks\nin memory" }),
+      box(20, 215, 130, 70, { tone: "ok", label: "Grafana", sub: "asks a LogQL\nquestion" }),
+      box(190, 215, 150, 70, { tone: "cyan", label: "Query frontend", sub: "splits by time,\ncaches" }),
+      box(380, 215, 150, 70, { tone: "cyan", label: "Querier", sub: "runs slices\nin parallel" }),
+      box(590, 55, 190, 230, { tone: "ink", label: "Object storage", sub: "Azure Blob · S3 · GCS\nor local disk\n\nchunks (log text)\n+ TSDB index (labels)" }),
+      arrow(152, 90, 188, 90, { flow: true, tone: "amber" }),
+      arrow(342, 90, 378, 90, { flow: true, tone: "amber" }),
+      arrow(532, 90, 588, 90, { flow: true, tone: "amber", label: "flush" }),
+      arrow(152, 250, 188, 250, { tone: "cyan" }),
+      arrow(342, 250, 378, 250, { tone: "cyan" }),
+      arrow(532, 250, 588, 250, { tone: "cyan", label: "old logs" }),
+      arrow(455, 213, 455, 127, { tone: "cyan", label: "recent logs", ly: 165 }),
+      pill(685, 312, "compactor: deletes old logs", "ok"),
+    ),
+  },
+
+  "logql-pipeline": {
+    title: "A LogQL query is a pipeline",
+    caption: "Always start with labels, then filter text: those two are cheap. Parsing and formatting only run on the lines that are left.",
+    svg: svg(800, 220, "LogQL stages: select streams, filter text, parse, filter fields, format; or wrap in a range function to get numbers",
+      ...LOGQL.map(([code, sub, tone], i) => box(20 + i * 156, 30, 134, 90, { tone, label: code, sub, mono: true })),
+      ...[0, 1, 2, 3].map((i) => arrow(156 + i * 156, 75, 174 + i * 156, 75, { flow: true })),
+      arrow(30, 148, 770, 148, { tone: "amber", label: "fewer lines reach each next step", ly: 148 }),
+      pill(400, 192, "wrap it in rate(…[5m]) or count_over_time(…) → numbers for graphs and alerts", "pink"),
+    ),
+  },
+
+  "grafana-dashboard": {
+    title: "A golden-signals dashboard, built only from logs",
+    caption: "Traffic, errors, latency, and the latest error lines. One dashboard per service, with an $app dropdown so it works for every service.",
+    svg: svg(800, 330, "A Grafana dashboard with four panels: traffic, error percent, p95 latency and latest error logs",
+      zone(10, 8, 780, 314, "Rocket Pizza · orders        app: orders ▾        last 1 hour", "ok"),
+      box(30, 45, 360, 125, {}),
+      text(44, 66, "Traffic · orders/s", { cls: "tiny", bold: true }),
+      path(chart(50, 370, (t) => 128 - 22 * Math.sin(t * 7) - 8 * Math.sin(t * 19)), { tone: "cyan", head: false }),
+      box(410, 45, 360, 125, {}),
+      text(424, 66, "Errors · % of orders failing", { cls: "tiny", bold: true }),
+      text(590, 130, "14.2%", { cls: "big", anchor: "middle", tone: "danger", bold: true }),
+      text(590, 155, "red above 2%", { cls: "tiny", anchor: "middle" }),
+      box(30, 185, 360, 125, {}),
+      text(44, 206, "Latency · p95 ms", { cls: "tiny", bold: true }),
+      path("M50 262L370 262", { tone: "ok", head: false }),
+      text(366, 256, "800 ms target", { cls: "tiny", anchor: "end", tone: "ok" }),
+      path(chart(50, 370, (t) => (t < 0.4 ? 285 - 6 * Math.sin(t * 25) : 228 - 4 * Math.sin(t * 30))), { tone: "danger", head: false }),
+      text(366, 214, "3000 ms", { cls: "tiny", anchor: "end", tone: "danger" }),
+      box(410, 185, 360, 125, {}),
+      text(424, 206, "Latest errors · logs", { cls: "tiny", bold: true }),
+      text(424, 234, "19:42:07  88121 payments timeout\n19:42:00  88114 payments timeout\n19:41:53  88107 payments timeout", { cls: "mono" }),
+    ),
+  },
+
+  "grafana-alert-flow": {
+    title: "How a Grafana alert reaches a human",
+    caption: "The rule must stay true for the whole pending period before it fires. Then labels decide who hears about it, and how.",
+    svg: svg(800, 260, "Alert rule goes Normal, Pending, Firing; a notification policy routes it by label to the pager or a team channel",
+      box(20, 70, 160, 100, { tone: "amber", label: "Alert rule", sub: "query + condition\nerror share > 5%\nchecked every 1m" }),
+      box(215, 30, 160, 42, { tone: "ok", label: "Normal" }),
+      box(215, 99, 160, 42, { tone: "amber", label: "Pending · 5 min" }),
+      box(215, 168, 160, 42, { tone: "danger", label: "Firing" }),
+      arrow(295, 74, 295, 97, { tone: "amber" }),
+      arrow(295, 143, 295, 166, { tone: "danger" }),
+      arrow(182, 120, 213, 120),
+      box(420, 70, 160, 100, { tone: "violet", label: "Notification policy", sub: "routes by labels\nteam=checkout" }),
+      arrow(377, 189, 418, 150, { tone: "danger" }),
+      box(620, 30, 160, 70, { tone: "danger", label: "📟 On-call pager", sub: "severity=page" }),
+      box(620, 140, 160, 70, { tone: "cyan", label: "💬 #checkout", sub: "severity=ticket" }),
+      arrow(582, 100, 618, 70, { tone: "danger" }),
+      arrow(582, 140, 618, 172, { tone: "cyan" }),
+      pill(400, 240, "a 30-second blip never leaves Pending, so nobody gets woken up", "ok"),
+    ),
+  },
+
+  "slo-error-budget": {
+    title: "An error budget, spent",
+    caption: "99.5% over 30 days leaves 216 minutes of allowed failure. Each incident spends some. What's left decides whether you ship or fix.",
+    svg: svg(800, 250, "A 216-minute error budget bar with 59 minutes used by three incidents, and the ship-or-fix rule",
+      text(40, 44, "SLO: 99.5% of checkouts succeed in under 1 s · 30 days", { bold: true }),
+      text(760, 44, "used 59 of 216 min (27%)", { anchor: "end", tone: "danger", cls: "sub" }),
+      box(40, 60, 720, 40, { tone: "ok", r: 10 }),
+      box(40, 60, 23, 40, { tone: "danger", r: 4 }),
+      box(65, 60, 40, 40, { tone: "danger", r: 4 }),
+      box(107, 60, 133, 40, { tone: "amber", r: 4 }),
+      text(470, 85, "157 min left", { anchor: "middle", tone: "ok", bold: true }),
+      text(40, 126, "spent this month: Friday deploy 7 min · slow database 12 min · planned maintenance 40 min", { cls: "tiny" }),
+      box(40, 150, 350, 80, { tone: "ok", label: "Budget left? Ship.", sub: "features, experiments,\nrisky deploys" }),
+      box(410, 150, 350, 80, { tone: "danger", label: "Budget almost gone? Fix.", sub: "freeze risky changes,\nspend the time on reliability" }),
+    ),
+  },
+};

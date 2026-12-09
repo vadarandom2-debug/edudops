@@ -1,0 +1,50 @@
+import { arrow, box, path, pill, svg, text, type Diagram } from "./kit";
+
+const LOOP =
+  "M400 170C330 60 120 60 120 170C120 280 330 280 400 170C470 60 680 60 680 170C680 280 470 280 400 170";
+
+export const D_FOUNDATIONS: Record<string, Diagram> = {
+  "devops-loop": {
+    title: "The DevOps loop",
+    caption: "Work never 'ends'. What you learn from Monitor feeds the next Plan, and the loop goes round again, many times a day.",
+    svg: svg(800, 270, "The DevOps infinity loop: Plan, Code, Build, Test, Release, Deploy, Operate, Monitor",
+      `<g transform="translate(0,-60)">`,
+      path(LOOP, { tone: "amber", flow: true, head: false }),
+      text(250, 162, "DEV", { anchor: "middle", cls: "big", tone: "amber" }),
+      text(250, 186, "build it", { anchor: "middle", cls: "sub" }),
+      text(550, 162, "OPS", { anchor: "middle", cls: "big", tone: "violet" }),
+      text(550, 186, "run it", { anchor: "middle", cls: "sub" }),
+      pill(234, 88, "1 · Plan", "amber"),
+      pill(120, 170, "2 · Code", "amber"),
+      pill(234, 252, "3 · Build", "amber"),
+      pill(327, 232, "4 · Test", "amber"),
+      pill(566, 88, "5 · Release", "violet"),
+      pill(680, 170, "6 · Deploy", "violet"),
+      pill(566, 252, "7 · Operate", "violet"),
+      pill(473, 232, "8 · Monitor", "violet"),
+      text(400, 318, "one team · shared goals · small changes, shipped often", { anchor: "middle", cls: "sub" }),
+      `</g>`,
+    ),
+  },
+  "silos-vs-devops": {
+    title: "Silos vs DevOps",
+    caption: "Before: work is thrown over a wall and each side blames the other. After: one team owns the app from idea to production.",
+    svg: svg(800, 300, "Before DevOps, devs and ops are split by a wall; with DevOps they share one pipeline",
+      box(40, 70, 120, 90, { tone: "amber", label: "Devs", sub: "\"it works\non my laptop\"" }),
+      `<rect x="192" y="60" width="16" height="170" rx="4" class="bx danger"/>`,
+      box(240, 70, 120, 90, { tone: "violet", label: "Ops", sub: "\"don't change\nanything\"" }),
+      path("M150 66C170 -6 230 -6 250 66", { tone: "danger", flow: true }),
+      pill(200, 254, "code thrown over the wall", "danger"),
+      text(200, 288, "BEFORE · silos", { anchor: "middle", cls: "tiny", tone: "danger", bold: true }),
+      `<line x1="400" y1="20" x2="400" y2="280" class="ln" stroke-dasharray="4 6"/>`,
+      text(600, 288, "AFTER · DevOps", { anchor: "middle", cls: "tiny", tone: "ok", bold: true }),
+      box(450, 60, 300, 90, { tone: "ok", label: "One team: Dev + Ops + QA + Sec", sub: "shared goals · on-call · dashboards" }),
+      box(450, 190, 80, 50, { tone: "cyan", label: "Code", sub: "" }),
+      box(560, 190, 80, 50, { tone: "cyan", label: "Pipeline" }),
+      box(670, 190, 80, 50, { tone: "cyan", label: "Users" }),
+      arrow(530, 215, 558, 215, { flow: true, tone: "cyan" }),
+      arrow(640, 215, 668, 215, { flow: true, tone: "cyan" }),
+      arrow(600, 150, 600, 188, { tone: "ok" }),
+    ),
+  },
+};

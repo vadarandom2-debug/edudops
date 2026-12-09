@@ -1,0 +1,205 @@
+import { L, type Lab, type LastCmd } from "./types";
+import { azEngine } from "./az-cmd";
+import { KV_SCOPE, LAW_ID, ME, MI_PRINCIPAL, type AzState } from "./az";
+
+const ran = (l: LastCmd, re: RegExp) => re.test(l.raw.trim());
+const said = (l: LastCmd, re: RegExp) => l.out.some((x) => re.test(x.s));
+const has = (s: AzState, kind: string, name?: string) => s.res.some((r) => r.kind === kind && (!name || r.name === name));
+const RG = "-g rg-rocketpizza";
+
+export const azureLab: Lab<AzState> = {
+  id: "azure-cli",
+  title: "Azure Cloud",
+  kicker: "Lab 11",
+  story: { title: "Rocket Pizza Goes Cloud", tagline: "One subscription, one resource group, zero clicking. Build Rocket Pizza's Azure kitchen from Cloud Shell, then lock it down and watch the bill." },
+  blurb: "Drive Azure from the az CLI: subscriptions, regions, resource groups, VMs (stop vs deallocate), ACR builds, AKS with registry access, Key Vault RBAC, managed identities, KQL queries, budgets and a full clean-up.",
+  color: "#22d3ee",
+  icon: "azure",
+  article: "azure-plain-english",
+  acts: ["Sign in", "A home for everything", "Compute", "Containers", "Secrets & access", "Watch & save"],
+  narrator: { name: "Maya", role: "Cloud lead", channel: "#cloud-rocket-pizza", initial: "M" },
+  welcome: [
+    L.dim("Azure Cloud Shell · Bash · signed in to the portal, but the CLI isn't logged in yet"),
+    L.info("🍕 Today: build Rocket Pizza's Azure home with the az CLI, then secure it and keep the bill small."),
+    L.dim("type `help` for commands · add `-o table` for readable output · Tab completes"),
+  ],
+  legend: [["#f59e0b", "you"], ["#22d3ee", "subscription / resource group"], ["#4ade80", "running / allowed"], ["#fcd34d", "role assignment (who can do what)"], ["#fb7185", "denied / failing"]],
+  finale: "You picked the right subscription, gave everything one home, learned stop ≠ deallocate, built an image in the cloud, connected AKS to ACR, fixed Key Vault access with RBAC instead of passwords, queried logs with KQL, set a budget, and cleaned up with one command. That's day-to-day Azure for a DevOps engineer.",
+  engine: azEngine,
+  missions: [
+    // ACT 1 · Sign in
+    {
+      id: "login", act: 0, title: "Sign in", xp: 10,
+      say: "Welcome to Azure! Cloud Shell runs in your browser, but the az CLI still needs to know who you are. Log in.",
+      brief: "Log in with the az CLI.",
+      hints: ["az login"],
+      learn: "`az login` signs you in and lists every subscription you can use. Your account lives in a tenant (the company's directory, here rocketpizza.example). Subscriptions are the billing containers inside it.",
+      check: (s) => s.logged,
+    },
+    {
+      id: "whoami", act: 0, title: "Where am I?", xp: 10,
+      say: "Before creating ANYTHING, check which subscription you're pointed at. Read the Name column carefully.",
+      brief: "Show the current subscription as a table.",
+      hints: ["az account show -o table"],
+      learn: "`az account show` = which subscription your commands will hit. Everything you create gets billed to it. `-o table` turns JSON into a readable table; `-o tsv` gives raw values for scripts.",
+      check: (_, l) => ran(l, /^az\s+account\s+show/) && l.ok,
+    },
+    {
+      id: "switch", act: 0, title: "Wrong wallet", xp: 15,
+      say: "It's on Leo's Free Trial! Anything we build there disappears when his trial ends. Switch to Rocket Pizza Dev (quotes, because the name has spaces) and check again.",
+      brief: "Switch to the \"Rocket Pizza Dev\" subscription.",
+      hints: ["az account list -o table", 'az account set --subscription "Rocket Pizza Dev"', "az account show --query name -o tsv"],
+      learn: "`az account set --subscription NAME-or-ID` changes the default for every later command. Pipelines should ALWAYS set it explicitly, so nobody deploys to the wrong place by accident.",
+      check: (s) => s.sub === "Rocket Pizza Dev",
+    },
+    // ACT 2 · A home for everything
+    {
+      id: "regions", act: 1, title: "Pick a region", xp: 10,
+      say: "Our customers are in Europe. List the regions and note the short Name column: that's what the CLI wants.",
+      brief: "List the available Azure regions as a table.",
+      hints: ["az account list-locations -o table"],
+      learn: "A region is a group of data centres (West Europe = Netherlands). Pick one close to users (speed) and allowed by law (data residency). Commands use the short name: `westeurope`, not \"West Europe\".",
+      check: (_, l) => ran(l, /list-locations/) && l.ok,
+    },
+    {
+      id: "rg", act: 1, title: "A home for the app", xp: 15,
+      say: "Every Azure resource lives in a resource group. Create rg-rocketpizza in westeurope, with tags so we know who owns it.",
+      brief: "Create resource group rg-rocketpizza in westeurope with team and env tags.",
+      hints: ["az group create --name rg-rocketpizza --location westeurope --tags team=kitchen env=dev"],
+      learn: "A resource group is a folder for resources that live and die together. Delete the group, everything inside goes. Tags (`team=kitchen`) are labels for cost reports and ownership.",
+      check: (s) => s.groups["rg-rocketpizza"]?.location === "westeurope",
+    },
+    {
+      id: "rglist", act: 1, title: "See it", xp: 10,
+      say: "List the resource groups in this subscription.",
+      brief: "List resource groups as a table.",
+      hints: ["az group list -o table"],
+      learn: "`list` commands show what exists in the CURRENT subscription only. Same commands, different `az account set` = a different list.",
+      check: (_, l) => ran(l, /^az\s+group\s+list/) && said(l, /rg-rocketpizza/),
+    },
+    // ACT 3 · Compute
+    {
+      id: "vm", act: 2, title: "A server for the oven", xp: 20,
+      say: "The old order-printer app needs a plain Linux VM. Create a small Ubuntu one with SSH keys (no passwords).",
+      brief: "Create VM vm-oven in rg-rocketpizza (Ubuntu, Standard_B2s, SSH keys).",
+      hints: [`az vm create --resource-group rg-rocketpizza --name vm-oven --image Ubuntu2404 --size Standard_B2s --admin-username maya --generate-ssh-keys`],
+      learn: "A VM is a whole computer you rent by the hour (IaaS): you patch the OS, you fix it. `--size` sets CPU/RAM (B2s = 2 vCPU, 4 GB, cheap burstable). `--generate-ssh-keys` creates a key pair so nobody can guess a password.",
+      check: (s) => has(s, "vm", "vm-oven"),
+    },
+    {
+      id: "dealloc", act: 2, title: "Stopped is not free", xp: 30, boss: true,
+      say: "Boss ⚔ It's 23:00 and nobody prints orders at night. Turn the VM off so we stop paying for it. Check its power state after each step: the CLI will warn you about something.",
+      brief: "Turn vm-oven off so its compute is no longer billed.",
+      hints: [`az vm stop ${RG} -n vm-oven`, `az vm show ${RG} -n vm-oven -d --query powerState -o tsv`, `az vm deallocate ${RG} -n vm-oven`],
+      learn: "`stop` shuts down the OS but Azure keeps the hardware reserved, so you STILL PAY for compute. `deallocate` gives the CPU/RAM back: you only pay for the disk. A classic surprise on the first Azure bill.",
+      check: (s) => s.res.find((r) => r.name === "vm-oven")?.state === "deallocated",
+    },
+    // ACT 4 · Containers
+    {
+      id: "acr", act: 3, title: "A private image shelf", xp: 15,
+      say: "Our new menu service runs in containers, so we need a private registry. Name rules are strict: letters and numbers only, unique across all of Azure.",
+      brief: "Create container registry rocketpizzacr (Basic SKU).",
+      hints: [`az acr create ${RG} -n rocketpizzacr --sku Basic`],
+      learn: "Azure Container Registry (ACR) is a private Docker Hub. The name becomes `rocketpizzacr.azurecr.io`, so it must be globally unique and alphanumeric. Basic is enough for small teams.",
+      check: (s) => has(s, "acr", "rocketpizzacr"),
+    },
+    {
+      id: "build", act: 3, title: "Build in the cloud", xp: 20,
+      say: "No Docker on this machine? No problem. `az acr build` uploads the folder and ACR builds and stores the image for you.",
+      brief: "From the menu folder, build and push menu:v1 to rocketpizzacr.",
+      hints: ["cd menu", "cat Dockerfile", "az acr build --registry rocketpizzacr --image menu:v1 .", "az acr repository list -n rocketpizzacr -o table"],
+      learn: "`az acr build` = docker build + docker push, done by Azure (ACR Tasks). The `.` is the build context: the folder sent to the builder. Pipelines use the same command so build agents don't need Docker.",
+      check: (s) => s.images.includes("menu:v1"),
+    },
+    {
+      id: "aks", act: 3, title: "A cluster for the kitchen", xp: 25,
+      say: "Now a Kubernetes cluster to run the menu service: AKS with 2 nodes. Azure runs the control plane for free; you pay for the nodes.",
+      brief: "Create AKS cluster aks-kitchen with 2 nodes.",
+      hints: [`az aks create ${RG} -n aks-kitchen --node-count 2 --generate-ssh-keys`, "az group list -o table"],
+      learn: "AKS = managed Kubernetes. Azure also creates a second resource group, `MC_rg_cluster_region`, for the node VMs and disks. Don't edit it by hand: AKS owns it.",
+      check: (s) => has(s, "aks", "aks-kitchen"),
+    },
+    {
+      id: "kubectl", act: 3, title: "Get the keys", xp: 15,
+      say: "kubectl doesn't know about the new cluster yet. Fetch its credentials, then list the nodes.",
+      brief: "Get AKS credentials and list the cluster's nodes.",
+      hints: [`az aks get-credentials ${RG} -n aks-kitchen`, "kubectl get nodes"],
+      learn: "`az aks get-credentials` writes the cluster address and login into `~/.kube/config` and switches kubectl to it. From then on it's plain Kubernetes.",
+      check: (s, l) => !!s.kube && ran(l, /^kubectl\s+get\s+nodes?/) && l.ok,
+    },
+    {
+      id: "pull", act: 3, title: "401 at the shelf", xp: 30, boss: true,
+      say: "Boss ⚔ Deploy the menu image from our registry and check the pod. If it won't start, describe it, find out why, and give the cluster permission to pull from ACR.",
+      brief: "Run the menu deployment from ACR and get its pod Running.",
+      hints: ["kubectl create deployment menu --image=rocketpizzacr.azurecr.io/menu:v1", "kubectl get pods", "kubectl describe pods", `az aks update ${RG} -n aks-kitchen --attach-acr rocketpizzacr`, "kubectl get pods"],
+      learn: "The registry is private, so AKS needs permission. `--attach-acr` gives the cluster's kubelet identity the AcrPull role on the registry: no passwords or pull secrets to store. 401 + ImagePullBackOff almost always means 'no access'.",
+      check: (s) => s.attached && s.deploys.some((d) => d.name === "menu"),
+    },
+    // ACT 5 · Secrets & access
+    {
+      id: "kv", act: 4, title: "A safe for secrets", xp: 15,
+      say: "The menu service needs a database password. It goes in Key Vault, never in code or YAML. Create one.",
+      brief: "Create Key Vault kv-rocketpizza-42.",
+      hints: [`az keyvault create ${RG} -n kv-rocketpizza-42 --location westeurope`],
+      learn: "Key Vault stores secrets, keys and certificates with access control and an audit log. New vaults use Azure RBAC for access, plus soft-delete so a deleted secret can be recovered for 90 days.",
+      check: (s) => has(s, "kv", "kv-rocketpizza-42"),
+    },
+    {
+      id: "forbidden", act: 4, title: "Owner, but locked out", xp: 15,
+      say: "You created the vault, so you can put a secret in it… right? Try it.",
+      brief: "Try to store the db-password secret.",
+      hints: ['az keyvault secret set --vault-name kv-rocketpizza-42 --name db-password --value "not-a-real-password"'],
+      learn: "Managing the vault (control plane) and reading/writing secrets (data plane) are different permissions. Even an Owner needs a data role like Key Vault Secrets Officer. Least privilege by default.",
+      check: (_, l) => said(l, /Forbidden/),
+    },
+    {
+      id: "rbac", act: 4, title: "Grant exactly enough", xp: 30, boss: true,
+      say: "Boss ⚔ Give yourself the Key Vault Secrets Officer role, scoped to THIS vault only (not the whole subscription), then store the secret.",
+      brief: "Assign yourself Key Vault Secrets Officer on the vault, then set the db-password secret.",
+      hints: ["az keyvault show -n kv-rocketpizza-42 --query id -o tsv", `az role assignment create --role "Key Vault Secrets Officer" --assignee ${ME} --scope ${KV_SCOPE}`, 'az keyvault secret set --vault-name kv-rocketpizza-42 --name db-password --value "not-a-real-password"'],
+      learn: "RBAC = WHO (you) + WHAT (a role) + WHERE (a scope: subscription › resource group › resource). Smallest scope that works wins. In real Azure a new role can take a few minutes to apply.",
+      check: (s) => s.secrets["kv-rocketpizza-42"]?.includes("db-password"),
+    },
+    {
+      id: "audit", act: 4, title: "Who can do what?", xp: 10,
+      say: "Auditors will ask who has access to this vault. List the role assignments for its scope.",
+      brief: "List role assignments on the vault as a table.",
+      hints: [`az role assignment list --scope ${KV_SCOPE} -o table`],
+      learn: "Assignments are inherited downward: your Owner role on the subscription shows up here too. Review them regularly and remove people who no longer need access.",
+      check: (_, l) => ran(l, /role\s+assignment\s+list/) && said(l, /Secrets Officer/),
+    },
+    {
+      id: "identity", act: 4, title: "An identity for the app", xp: 25,
+      say: "The menu app shouldn't use YOUR access, or any password. Create a managed identity for it and let it READ secrets (only read) from the vault.",
+      brief: "Create identity id-menu-app and give its principalId Key Vault Secrets User on the vault.",
+      hints: [`az identity create ${RG} -n id-menu-app`, `az role assignment create --role "Key Vault Secrets User" --assignee ${MI_PRINCIPAL} --scope ${KV_SCOPE}`],
+      learn: "A managed identity is a login for an app that Azure manages for you: no password to leak or rotate. Give it the smallest role (Secrets User = read only) on the smallest scope. Code then fetches secrets with no credentials at all.",
+      check: (s) => s.roles.some((r) => r.who === MI_PRINCIPAL && r.role === "Key Vault Secrets User"),
+    },
+    // ACT 6 · Watch & save
+    {
+      id: "kql", act: 5, title: "Ask the logs", xp: 20,
+      say: "Leo says the menu service threw errors last night. Create a Log Analytics workspace, then ask it with KQL: how many errors, in 5-minute buckets?",
+      brief: "Create law-rocketpizza and run a KQL query that counts errors.",
+      hints: [`az monitor log-analytics workspace create ${RG} -n law-rocketpizza`, `az monitor log-analytics query -w ${LAW_ID} --analytics-query "ContainerLogV2 | where LogMessage has 'error' | summarize count() by bin(TimeGenerated, 5m)" -o table`],
+      learn: "KQL reads like a pipeline: table | where (filter) | summarize (count/group) | bin (bucket by time). The same query can power a dashboard tile or an alert rule that pages someone when errors spike.",
+      check: (s) => s.queried,
+    },
+    {
+      id: "budget", act: 5, title: "Mind the bill", xp: 20,
+      say: "Finance wants to see what the kitchen costs, and a warning before it gets expensive. Add a costcenter tag to the group and create a monthly budget.",
+      brief: "Tag the group with costcenter=pizza and create a €300 monthly budget.",
+      hints: ["az group update -n rg-rocketpizza --tags team=kitchen env=dev costcenter=pizza", "az consumption budget create --budget-name pizza-monthly --amount 300 --category cost --time-grain Monthly --start-date 2026-12-01 --end-date 2027-12-01 --resource-group rg-rocketpizza"],
+      learn: "Tags let Cost Management split the bill by team or app. A budget doesn't stop spending: it emails people at thresholds (like 80% and 100%) so someone notices early. Watch the cost tag in the scene: AKS is the big one.",
+      check: (s) => !!s.budget && s.groups["rg-rocketpizza"]?.tags.costcenter === "pizza",
+    },
+    {
+      id: "cleanup", act: 5, title: "Leave no trace", xp: 30, boss: true,
+      say: "Boss ⚔ This was a rehearsal: the real kitchen will be built with Terraform. See what's inside the group, then delete the whole thing in one go. The CLI will ask you to confirm.",
+      brief: "Delete rg-rocketpizza and everything in it.",
+      hints: ["az resource list -g rg-rocketpizza -o table", "az group delete --name rg-rocketpizza", "y"],
+      learn: "Deleting a resource group deletes everything in it (and AKS's MC_ group too). That's the payoff of 'one app, one group': clean-up is one command. Use `--yes --no-wait` in scripts, and resource locks on anything that must never be deleted.",
+      check: (s) => !s.groups["rg-rocketpizza"] && s.res.length === 0,
+    },
+  ],
+};
