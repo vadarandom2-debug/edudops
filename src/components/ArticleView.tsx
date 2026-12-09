@@ -19,6 +19,10 @@ function renderDiagram(name: string): string {
   return `<figure class="dgm"><figcaption><span class="dgm-kicker">Picture it</span><span class="dgm-title">${d.title}</span></figcaption><div class="dgm-scroll">${d.svg}</div>${d.caption ? `<p class="dgm-cap">${d.caption}</p>` : ""}</figure>`;
 }
 
+// Links written inside lesson text are plain <a> tags, so they need the site's
+// base path (e.g. /edudops on GitHub Pages) added by hand. Empty in local dev.
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 function renderMarkdown(md: string): string {
   // Diagrams are hand-drawn SVG (src/data/diagrams); stash them so no markdown rule touches the SVG.
   const diagrams: string[] = [];
@@ -37,7 +41,7 @@ function renderMarkdown(md: string): string {
   html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
   // [text](/internal) or [text](https://external)
   html = html.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s"]+)\)/g, (_, text, href) =>
-    href.startsWith("/") ? `<a href="${href}">${text}</a>` : `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`);
+    href.startsWith("/") ? `<a href="${BASE}${href}">${text}</a>` : `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`);
   html = html.replace(/^#### (.+)$/gm, "<h4>$1</h4>");
   html = html.replace(/^### (.+)$/gm, "<h3>$1</h3>");
   html = html.replace(/^## (.+)$/gm, "<h2>$1</h2>");

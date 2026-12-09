@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   // Static export can't use Cache Components yet, so the Pages build turns them off.
   cacheComponents: !pages,
   partialPrefetching: !pages,
-  ...(pages && { output: "export", basePath: base, trailingSlash: true, images: { unoptimized: true } }),
+  ...(pages && { output: "export", basePath: base, trailingSlash: true, images: { unoptimized: true }, env: { NEXT_PUBLIC_BASE_PATH: base } }),
   turbopack: {
     rules: {
       "*.css": {
