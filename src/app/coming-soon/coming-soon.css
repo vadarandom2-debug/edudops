@@ -47,7 +47,7 @@
 .ln-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(255,255,255,.18); animation: lnSpin 40s linear infinite; }
 .ln-ring.r2 { inset: 22%; border-style: solid; border-color: rgba(244,63,127,.25); animation-direction: reverse; animation-duration: 25s; }
 .ln-parrot { position: absolute; inset: 0; display: grid; place-items: center; animation: lnBob 3s ease-in-out infinite; filter: drop-shadow(0 18px 40px rgba(244,63,127,.45)); }
-.ln-sat { position: absolute; inset: 0; transform: rotate(calc(360deg / var(--n) * var(--i))); animation: lnSpinFrom 30s linear infinite; --a: calc(360deg / var(--n) * var(--i)); }
+.ln-sat { position: absolute; inset: 0; pointer-events: none; transform: rotate(calc(360deg / var(--n) * var(--i))); animation: lnSpinFrom 30s linear infinite; --a: calc(360deg / var(--n) * var(--i)); }
 @keyframes lnSpinFrom { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) + 360deg)); } }
 .ln-sat-in { position: absolute; top: -26px; left: calc(50% - 26px); width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
   background: rgba(255,255,255,.92); box-shadow: 0 8px 24px rgba(0,0,0,.35); animation: lnCounter 30s linear infinite; }
