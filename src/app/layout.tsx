@@ -9,6 +9,7 @@ import { startAccount } from "@/lib/account";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { THEME_INIT_SCRIPT } from "@/components/ThemeToggle";
+import ViewCount from "@/components/ViewCount";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const [showAuth, setShowAuth] = useState(false);
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {" · "}UI icons by <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a>
               {" · "}<Link href="/privacy">Privacy</Link>
               {" · "}<Link href="/terms">Terms</Link>
+              <ViewCount prefix=" · " />
             </span>
           </div>
         </footer>}

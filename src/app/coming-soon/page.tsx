@@ -6,6 +6,7 @@ import { ParrotMark } from "@/components/Logo";
 import TechIcon from "@/components/TechIcons";
 import { Pipeline, Roll, TypingTerminal } from "@/components/launch/LaunchParts";
 import { LAUNCH_AT } from "@/data/launch";
+import ViewCount from "@/components/ViewCount";
 
 const LAUNCH = Date.parse(LAUNCH_AT);
 const RUN = 48 * 3600 * 1000; // the "deploy" bar fills over the last 48 hours
@@ -111,7 +112,7 @@ export default function ComingSoon() {
         </div>
       </div>
 
-      <p className="ln-foot"><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
+      <p className="ln-foot"><ViewCount className="ln-views" /><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
     </div>
   );
 }
