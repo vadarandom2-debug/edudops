@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
-// GitHub Pages serves the site from /<repo>/ as plain files, so the Pages
-// build exports static HTML under that subpath. Local dev is unchanged.
-const pages = process.env.GITHUB_PAGES === "true";
+// Static builds (Cloudflare Pages, GitHub Pages) export plain HTML. GitHub Pages also serves
+// it from /<repo>/, so that build sets a base path. Local dev is unchanged.
+const pages = process.env.STATIC_EXPORT === "true";
 const base = process.env.PAGES_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {

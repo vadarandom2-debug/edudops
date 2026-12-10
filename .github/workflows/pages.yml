@@ -27,7 +27,7 @@ jobs:
       - name: Build static site
         run: npx next build
         env:
-          GITHUB_PAGES: "true"
+          STATIC_EXPORT: "true"
           PAGES_BASE_PATH: /${{ github.event.repository.name }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3

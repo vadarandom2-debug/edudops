@@ -6,7 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "catalog": "tsx scripts/build-catalog.ts",
+    "build:cf": "npm run catalog && STATIC_EXPORT=true NEXT_PUBLIC_ACCOUNTS=on next build",
+    "cf:dev": "wrangler pages dev out --port 8788",
+    "cf:deploy": "wrangler pages deploy out --project-name edudops --branch main",
+    "db:migrate:local": "wrangler d1 migrations apply edudops --local",
+    "db:migrate": "wrangler d1 migrations apply edudops --remote"
   },
   "dependencies": {
     "lucide-react": "^1.88.0",
@@ -16,6 +22,7 @@
     "three": "^0.181.2"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261208.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -24,6 +31,8 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "wrangler": "^4.172.1"
   }
 }

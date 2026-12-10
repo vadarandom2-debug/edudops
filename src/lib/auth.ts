@@ -6,6 +6,8 @@ export type User = {
   progress: Record<string, boolean>; // articleSlug -> completed
   labs?: Record<string, boolean>; // "lab:mission" -> completed
   xp: number;
+  uid?: string; // set when signed in with Google; progress is then saved to the account too
+  photo?: string;
 };
 
 const STORAGE_KEY = "devops_platform_user";
@@ -23,10 +25,12 @@ export function getUser(): User | null {
 const USER_EVENT = "edudops:user";
 const AUTH_EVENT = "edudops:auth";
 
-export function saveUser(user: User): void {
+// sync=false is for data that just came from the server, so it isn't sent straight back.
+export function saveUser(user: User, sync = true): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
   window.dispatchEvent(new Event(USER_EVENT));
+  if (sync && user.uid) import("./account").then((m) => m.queuePush(user));
 }
 
 export function onUserChange(cb: () => void): () => void {
@@ -68,6 +72,7 @@ export function login(name: string, email: string): User {
 
 export function logout(): void {
   if (typeof window === "undefined") return;
+  if (getUser()?.uid) import("./account").then((m) => m.signOutAccount());
   localStorage.removeItem(STORAGE_KEY);
   window.dispatchEvent(new Event(USER_EVENT));
 }

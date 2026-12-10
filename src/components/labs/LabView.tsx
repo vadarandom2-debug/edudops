@@ -13,8 +13,9 @@ import type { Fx } from "@/lib/labs/scene";
 import type { Line } from "@/lib/labs/types";
 import { markLabMission, openAuth } from "@/lib/auth";
 import { useUser } from "@/lib/useUser";
+import { LAB_PREFIX, loadLab, queueLabSave } from "@/lib/account";
 
-const storeKey = (id: string) => `edudops-lab-v2-${id}`;
+const storeKey = (id: string) => `${LAB_PREFIX}${id}`;
 const TERM_TITLE: Record<string, string> = {
   linux: "ssh dev@pizza-prod-01", "linux-admin": "ssh dev@nimbus-01", "linux-net": "ssh dev@bastion · 10.0.1.5",
   git: "bash · ~/my-app", github: "bash · git + gh", "github-oss": "bash · ~/orbit · git + gh", "github-actions": "bash · ~/pizza-tracker · gh",
@@ -51,20 +52,39 @@ export default function LabView({ id }: { id: string }) {
   const [typing, setTyping] = useState(false);
   const scene = useRef<SceneHandle>(null);
   const [ready, setReady] = useState(false);
+  const savedAt = useRef(0); // when the lab shown was last changed (from either device)
+  const touched = useRef(false); // has the learner done anything here since the page opened?
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const restore = (saved: any) => {
+    setState(saved.state); setDone(saved.done ?? []); setLines(saved.lines ?? lab.welcome); setDoneCmd(saved.doneCmd ?? {});
+    savedAt.current = Number(saved.savedAt) || 0;
+  };
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(storeKey(id));
-      if (raw) {
-        const saved = JSON.parse(raw);
-        setState(saved.state); setDone(saved.done ?? []); setLines(saved.lines ?? lab.welcome); setDoneCmd(saved.doneCmd ?? {});
-      }
+      if (raw) restore(JSON.parse(raw));
     } catch { /* corrupted save: start fresh */ }
     setReady(true);
-  }, [id, lab]);
+  }, [id, lab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Signed in: if the account has a newer save of this lab (another device), continue from it.
+  const uid = user?.uid;
+  useEffect(() => {
+    if (!ready || !uid) return;
+    let live = true;
+    loadLab(id, savedAt.current).then((remote) => { if (live && remote && !touched.current) restore(remote); });
+    return () => { live = false; };
+  }, [ready, uid, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (ready) localStorage.setItem(storeKey(id), JSON.stringify({ state, done, doneCmd, lines: lines.slice(-160) }));
+    if (!ready) return;
+    // Only the learner's own commands count as a new save; loading or restoring keeps the old time.
+    if (touched.current) savedAt.current = Date.now();
+    const raw = JSON.stringify({ state, done, doneCmd, lines: lines.slice(-160), savedAt: savedAt.current });
+    localStorage.setItem(storeKey(id), raw);
+    if (touched.current) queueLabSave(id, raw);
   }, [ready, id, state, done, doneCmd, lines]);
 
   useEffect(() => {
@@ -88,6 +108,7 @@ export default function LabView({ id }: { id: string }) {
   }, [current?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = (raw: string) => {
+    touched.current = true;
     const res = lab.engine.run(state, raw);
     const out: Line[] = [...res.out];
     let next = res.state;
@@ -114,6 +135,7 @@ export default function LabView({ id }: { id: string }) {
   };
 
   const reset = () => {
+    touched.current = true;
     localStorage.removeItem(storeKey(id));
     setState(lab.engine.init()); setLines(lab.welcome); setDone([]); setDoneCmd({}); setToast(null); setTab("story");
   };

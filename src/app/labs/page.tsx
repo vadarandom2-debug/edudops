@@ -15,6 +15,7 @@ import { OBS_LABS } from "@/lib/labs/track-obs";
 import { AI_LABS } from "@/lib/labs/track-ai";
 import { gitEngine } from "@/lib/labs/git";
 import { useReveal } from "@/lib/useReveal";
+import { useUser } from "@/lib/useUser";
 
 const DEMO = [
   "git init", 'echo "# app" > README.md', "git add .", 'git commit -m "Initial commit"',
@@ -35,6 +36,7 @@ const TRACKS = [
 ].filter((t) => t.labs.length > 0);
 
 export default function LabsHub() {
+  const user = useUser();
   const [progress, setProgress] = useState<Record<string, number>>({});
   useReveal([]);
 
@@ -47,10 +49,13 @@ export default function LabsHub() {
   useEffect(() => {
     const p: Record<string, number> = {};
     for (const l of LABS) {
-      try { p[l.id] = JSON.parse(localStorage.getItem(`edudops-lab-v2-${l.id}`) ?? "{}").done?.length ?? 0; } catch { p[l.id] = 0; }
+      let here = 0;
+      try { here = JSON.parse(localStorage.getItem(`edudops-lab-v2-${l.id}`) ?? "{}").done?.length ?? 0; } catch { /* bad data */ }
+      const banked = Object.keys(user?.labs ?? {}).filter((k) => k.startsWith(`${l.id}:`)).length;
+      p[l.id] = Math.max(here, banked);
     }
     setProgress(p);
-  }, []);
+  }, [user]);
 
   const missions = LABS.reduce((s, l) => s + l.missions.length, 0);
   const xp = LABS.reduce((s, l) => s + labXp(l), 0);

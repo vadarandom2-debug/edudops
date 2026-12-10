@@ -1,13 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { login } from "@/lib/auth";
+import { accountsEnabled, renderGoogleButton } from "@/lib/account";
 
 export default function AuthModal({ onClose }: { onClose: () => void }) {
+  const [local, setLocal] = useState(!accountsEnabled);
+  const slot = useRef<HTMLDivElement>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!accountsEnabled || !slot.current) return;
+    renderGoogleButton(slot.current, onClose, setError)
+      .catch(() => setError("Google sign-in couldn't load. Check your connection, or use this browser only."));
+  }, [onClose]);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -25,23 +34,42 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
         </button>
         <span className="pill"><span className="dot" /> Free, no password</span>
         <h2 id="auth-title">Clone your <span className="serif aurora-text">career</span></h2>
-        <p className="muted" style={{ fontSize: 14 }}>Track every episode you finish, climb the ranks and unlock the holo badge.</p>
+        <p className="muted" style={{ fontSize: 14 }}>
+          Track every episode and lab mission you finish, climb the ranks and unlock the holo badge.
+          {accountsEnabled && " Sign in with Google and your progress follows you to any device."}
+        </p>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <label className="field">
-            <span>Your name</span>
-            <input className="input" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} placeholder="e.g. Alex Kumar" autoFocus />
-          </label>
-          <label className="field">
-            <span>Email</span>
-            <input className="input" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} placeholder="you@example.com" />
-          </label>
-          {error && <p className="field-error">{error}</p>}
-          <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: 22 }}>
-            Begin learning <ArrowRight size={16} />
-          </button>
-        </form>
-        <p className="dim" style={{ fontSize: 12, marginTop: 14, textAlign: "center" }}>Progress is saved in this browser.</p>
+        {accountsEnabled && (
+          <>
+            <div className="google-slot" ref={slot} />
+            {error && !local && <p className="field-error">{error}</p>}
+            {!local && (
+              <button type="button" className="auth-alt" onClick={() => { setLocal(true); setError(""); }}>
+                or use this browser only, no account
+              </button>
+            )}
+          </>
+        )}
+
+        {local && (
+          <form onSubmit={handleSubmit} noValidate>
+            <label className="field">
+              <span>Your name</span>
+              <input className="input" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} placeholder="e.g. Alex Kumar" autoFocus />
+            </label>
+            <label className="field">
+              <span>Email</span>
+              <input className="input" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} placeholder="you@example.com" />
+            </label>
+            {error && <p className="field-error">{error}</p>}
+            <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: 22 }}>
+              Begin learning <ArrowRight size={16} />
+            </button>
+          </form>
+        )}
+        <p className="dim" style={{ fontSize: 12, marginTop: 14, textAlign: "center" }}>
+          {local ? "Progress is saved in this browser." : "We keep only your name, email, photo and progress."}
+        </p>
       </div>
     </div>
   );

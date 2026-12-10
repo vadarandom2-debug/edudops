@@ -5,12 +5,15 @@ import "@/app/globals.css";
 import TopNav from "@/components/TopNav";
 import AuthModal from "@/components/AuthModal";
 import { onAuthRequest } from "@/lib/auth";
+import { startAccount } from "@/lib/account";
 import { THEME_INIT_SCRIPT } from "@/components/ThemeToggle";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const [showAuth, setShowAuth] = useState(false);
 
   useEffect(() => onAuthRequest(() => setShowAuth(true)), []);
+  // Signed in with Google before? Pull in progress made on other devices.
+  useEffect(() => { startAccount().catch(() => {}); }, []);
 
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>

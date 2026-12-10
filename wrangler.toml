@@ -1,0 +1,11 @@
+# Cloudflare Pages: the static site (out/) plus the API in functions/, with a D1 database.
+name = "edudops"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "out"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "edudops"
+# From `npx wrangler d1 create edudops` (the id is not a secret).
+database_id = "1ea92b5f-166d-430b-b2d8-108b5e3eeae6"
+migrations_dir = "migrations"

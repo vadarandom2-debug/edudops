@@ -221,6 +221,10 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .input { width: 100%; padding: 13px 15px; border-radius: 14px; background: var(--paper-2); border: 1.5px solid var(--line); color: var(--ink); font: inherit; font-size: 15px; outline: none; transition: border-color .15s, box-shadow .15s; }
 .input:focus { border-color: var(--violet); box-shadow: 0 0 0 4px var(--code-inline-bg); }
 .field-error { margin-top: 14px; font-size: 13px; color: var(--danger); }
+.google-slot { margin-top: 22px; min-height: 44px; display: flex; justify-content: center; }
+.auth-alt { display: block; margin: 14px auto 0; font-size: 13px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.auth-alt:hover { color: var(--ink); }
+img.avatar { object-fit: cover; padding: 0; }
 
 /* ── FOOTER ──────────────────────────────────────── */
 .footer { margin-top: 72px; padding: 32px 0 44px; }

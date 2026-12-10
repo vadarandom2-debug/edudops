@@ -92,7 +92,10 @@ export default function TopNav() {
               <Zap size={13} color="var(--amber)" fill="var(--amber)" /> <b>{user.xp.toLocaleString()}</b> XP
               <span className="xp-done"><span className="dim">·</span> <b>{done}</b>/{total}</span>
             </span>
-            <span className="avatar nav-acct" title={user.name}>{user.name[0]?.toUpperCase()}</span>
+            {user.photo
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img className="avatar nav-acct" src={user.photo} alt={user.name} title={user.name} referrerPolicy="no-referrer" />
+              : <span className="avatar nav-acct" title={user.name}>{user.name[0]?.toUpperCase()}</span>}
             <button className="icon-btn nav-acct" onClick={logout} aria-label="Sign out"><LogOut size={16} /></button>
           </>
         ) : (
