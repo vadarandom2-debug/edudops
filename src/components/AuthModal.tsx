@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { login } from "@/lib/auth";
 import { accountsEnabled, renderGoogleButton } from "@/lib/account";
@@ -68,7 +69,8 @@ export default function AuthModal({ onClose }: { onClose: () => void }) {
           </form>
         )}
         <p className="dim" style={{ fontSize: 12, marginTop: 14, textAlign: "center" }}>
-          {local ? "Progress is saved in this browser." : "We keep only your name, email, photo and progress."}
+          {local ? "Progress is saved in this browser." : "We keep only your name, email, photo and progress."}{" "}
+          <Link href="/privacy" onClick={onClose} style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>Privacy</Link>
         </p>
       </div>
     </div>

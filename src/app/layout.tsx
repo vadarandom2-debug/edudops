@@ -6,6 +6,7 @@ import TopNav from "@/components/TopNav";
 import AuthModal from "@/components/AuthModal";
 import { onAuthRequest } from "@/lib/auth";
 import { startAccount } from "@/lib/account";
+import Link from "next/link";
 import { THEME_INIT_SCRIPT } from "@/components/ThemeToggle";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -40,6 +41,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span>
               Tech icons from <a href="https://techicons.dev" target="_blank" rel="noopener noreferrer">TechIcons.dev</a>
               {" · "}UI icons by <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a>
+              {" · "}<Link href="/privacy">Privacy</Link>
+              {" · "}<Link href="/terms">Terms</Link>
             </span>
           </div>
         </footer>
