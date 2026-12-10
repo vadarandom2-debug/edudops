@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import { GRIEVANCE, OPERATOR } from "@/data/legal";
@@ -7,6 +8,12 @@ import { GRIEVANCE, OPERATOR } from "@/data/legal";
 
 const ext = (href: string, text: string) => <a href={href} target="_blank" rel="noopener noreferrer">{text}</a>;
 const mailto = (email: string) => <a href={`mailto:${email}`}>{email}</a>;
+
+export const metadata = pageMeta({
+  title: "Privacy Policy",
+  description: "How EduDops handles your personal data under India's DPDP Act 2023: what we collect, why, where it is stored, your rights and our Grievance Officer.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   const o = OPERATOR;

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- Source of public/og.png (link-preview card, 1200x630) and public/logo-512.png.
+     Re-render: see the comment at the bottom of this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Lexend:wght@500;700;800&family=Playfair+Display:ital,wght@1,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; font-family: "Lexend", system-ui, sans-serif; color: #16131f; }
+  .card { position: relative; overflow: hidden; width: 1200px; height: 630px; padding: 56px 64px; background: #fff; display: grid; grid-template-columns: 1fr 400px; gap: 20px; align-items: center; isolation: isolate; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(110px); z-index: -1; }
+  .g1 { width: 520px; height: 520px; background: #f59e0b; top: -260px; left: -200px; opacity: .22; }
+  .g2 { width: 480px; height: 480px; background: #f43f7f; top: -120px; right: -160px; opacity: .14; }
+  .g3 { width: 560px; height: 560px; background: #7c3aed; bottom: -320px; left: 260px; opacity: .14; }
+  .g4 { width: 380px; height: 380px; background: #06b6d4; bottom: -160px; right: -100px; opacity: .18; }
+  .brand { display: flex; align-items: center; gap: 14px; font-family: "Outfit", sans-serif; font-weight: 800; font-size: 46px; letter-spacing: -0.03em; }
+  .brand img { width: 62px; height: 62px; }
+  .brand em { font-style: normal; }
+  .brand span { color: #F5A524; }
+  h1 { margin-top: 30px; font-weight: 800; font-size: 62px; line-height: 1.02; letter-spacing: -0.05em; }
+  h1 .hl { background: linear-gradient(90deg, #f59e0b, #ea7a0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 .serif { font-family: "Playfair Display", serif; font-style: italic; font-weight: 600; letter-spacing: -0.02em; background: linear-gradient(100deg, #f59e0b, #f43f7f 45%, #a78bfa 80%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .04em; }
+  .stats { margin-top: 28px; display: flex; flex-wrap: nowrap; gap: 8px; }
+  .stats b { display: inline-flex; align-items: baseline; gap: 6px; padding: 9px 12px; border-radius: 13px; background: #fff; border: 1px solid rgba(22,19,31,.1); box-shadow: 0 8px 24px rgba(22,19,31,.07); font-size: 18px; white-space: nowrap; font-weight: 700; }
+  .stats b i { font-style: normal; font-weight: 500; color: rgba(22,19,31,.6); }
+  .foot { margin-top: 30px; display: flex; align-items: center; gap: 16px; font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 600; }
+  .free { padding: 7px 14px; border-radius: 10px; color: #fff; background: linear-gradient(135deg, #ea580c, #e11d48); }
+  .url { color: rgba(22,19,31,.7); }
+  .orbit { position: relative; width: 420px; height: 420px; }
+  .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px dashed rgba(22,19,31,.16); }
+  .ring.inner { inset: 24%; border: 2px solid rgba(244,63,127,.25); background: radial-gradient(circle, rgba(244,63,127,.14), transparent 70%); }
+  .parrot { position: absolute; inset: 0; display: grid; place-items: center; }
+  .parrot img { width: 170px; height: 170px; filter: drop-shadow(0 18px 30px rgba(244,63,127,.3)); transform: rotate(-4deg); }
+  .sat { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 20px; background: #fff; display: grid; place-items: center; box-shadow: 0 10px 28px rgba(22,19,31,.12); border: 1px solid rgba(22,19,31,.06); }
+  .sat img { width: 42px; height: 42px; object-fit: contain; }
+  body.logo .card { display: none; }
+  body.logo { width: 512px; height: 512px; display: grid; place-items: center; background: #fff; }
+  .logo-only { display: none; }
+  body.logo .logo-only { display: block; width: 440px; height: 440px; }
+</style>
+</head>
+<body>
+<img class="logo-only" src="../src/app/icon.svg" alt="" />
+<div class="card">
+  <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span><span class="glow g4"></span>
+  <div>
+    <div class="brand"><img src="../src/app/icon.svg" alt="" /><em>Edu<span>Dops</span></em></div>
+    <h1>Learn <span class="hl">DevOps</span>,<br />GitOps &amp; AI ops,<br />in <span class="serif">one</span> place.</h1>
+    <div class="stats">
+      <b>51 <i>lessons</i></b><b>15 <i>hands-on labs</i></b><b>58 <i>tools</i></b><b>146 <i>interview Qs</i></b>
+    </div>
+    <div class="foot"><span class="free">Free · in your browser</span><span class="url">edudops.com</span></div>
+  </div>
+  <div class="orbit" id="orbit">
+    <span class="ring"></span><span class="ring inner"></span>
+    <div class="parrot"><img src="../src/app/icon.svg" alt="" /></div>
+  </div>
+</div>
+<script>
+  if (location.hash === "#logo") document.body.classList.add("logo");
+  const CDN = "https://icon.icepanel.io/Technology";
+  const icons = ["png-shadow-512/Linux.png", "svg/Git.svg", "svg/Docker.svg", "svg/Kubernetes.svg", "svg/HashiCorp-Terraform.svg", "svg/Azure.svg", "svg/Argo-CD.svg", "svg/Grafana.svg"];
+  const orbit = document.getElementById("orbit");
+  icons.forEach((p, i) => {
+    const a = (i / icons.length) * Math.PI * 2 - Math.PI / 2 + 0.2;
+    const s = document.createElement("span");
+    s.className = "sat";
+    s.style.left = 210 + Math.cos(a) * 200 + "px";
+    s.style.top = 210 + Math.sin(a) * 200 + "px";
+    s.innerHTML = `<img src="${CDN}/${p}" alt="" />`;
+    orbit.appendChild(s);
+  });
+</script>
+<!--
+  Chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  "$Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=8000 --window-size=1200,630 --screenshot="$PWD/public/og.png" "file://$PWD/scripts/og-image.html"
+  "$Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=4000 --window-size=512,512 --screenshot="$PWD/public/logo-512.png" "file://$PWD/scripts/og-image.html#logo"
+-->
+</body>
+</html>

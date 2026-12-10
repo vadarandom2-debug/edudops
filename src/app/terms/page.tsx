@@ -1,8 +1,15 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
 import { GRIEVANCE, OPERATOR } from "@/data/legal";
 
 const mailto = (email: string) => <a href={`mailto:${email}`}>{email}</a>;
+
+export const metadata = pageMeta({
+  title: "Terms of Use",
+  description: "The terms for using EduDops, the free DevOps learning site: accounts, acceptable use, learning content and governing law (India).",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   const o = OPERATOR;

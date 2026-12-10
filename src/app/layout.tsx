@@ -1,30 +1,24 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import type { Metadata } from "next";
 import "@/app/globals.css";
-import TopNav from "@/components/TopNav";
-import AuthModal from "@/components/AuthModal";
-import { onAuthRequest } from "@/lib/auth";
-import { startAccount } from "@/lib/account";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { THEME_INIT_SCRIPT } from "@/components/ThemeToggle";
-import ViewCount from "@/components/ViewCount";
+import SiteShell from "@/components/site/SiteShell";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, OG_IMAGE, SITE, SITE_NAME } from "@/lib/seo";
+
+// Defaults for every page; each page sets its own title, description and canonical URL (see src/lib/seo.ts).
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  title: { default: DEFAULT_TITLE, template: `%s · ${SITE_NAME}` },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_IN", title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, images: [OG_IMAGE.url] },
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const [showAuth, setShowAuth] = useState(false);
-  const bare = usePathname()?.startsWith("/coming-soon"); // the launch countdown has no menu or footer
-
-  useEffect(() => onAuthRequest(() => setShowAuth(true)), []);
-  // Signed in with Google before? Pull in progress made on other devices.
-  useEffect(() => { startAccount().catch(() => {}); }, []);
-
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        <title>EduDops — Learn DevOps, GitOps &amp; AI-Powered DevOps</title>
-        <meta name="description" content="EduDops: one clear path from Linux to GitOps to AI-powered DevOps. New article every week, with progress tracking." />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -33,24 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        {!bare && <TopNav />}
-        <main>{children}</main>
-        {!bare && <footer className="footer">
-          <div className="container footer-inner">
-            <span>
-              EduDops · Season 01 · DevOps → GitOps → AI
-              {" · "}<a className="footer-coffee" href="https://buymeacoffee.com/shivudu" target="_blank" rel="noopener noreferrer">☕ Buy me a coffee</a>
-            </span>
-            <span>
-              Tech icons from <a href="https://techicons.dev" target="_blank" rel="noopener noreferrer">TechIcons.dev</a>
-              {" · "}UI icons by <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a>
-              {" · "}<Link href="/privacy">Privacy</Link>
-              {" · "}<Link href="/terms">Terms</Link>
-              <ViewCount prefix=" · " />
-            </span>
-          </div>
-        </footer>}
-        {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );
