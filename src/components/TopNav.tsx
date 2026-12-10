@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, BookOpen, ChevronDown, Coffee, Crown, Film, FlaskConical, GitBranch, LogOut, Medal, Menu, MessageCircleQuestion, TrendingUp, Wrench, X, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, Coffee, Crown, Film, FlaskConical, GitBranch, LogOut, Medal, Menu, MessageCircleQuestion, TrendingUp, Wrench, X, Zap, User as UserIcon } from "lucide-react";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useUser } from "@/lib/useUser";
@@ -92,10 +92,12 @@ export default function TopNav() {
               <Zap size={13} color="var(--amber)" fill="var(--amber)" /> <b>{user.xp.toLocaleString()}</b> XP
               <span className="xp-done"><span className="dim">·</span> <b>{done}</b>/{total}</span>
             </span>
-            {user.photo
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img className="avatar nav-acct" src={user.photo} alt={user.name} title={user.name} referrerPolicy="no-referrer" />
-              : <span className="avatar nav-acct" title={user.name}>{user.name[0]?.toUpperCase()}</span>}
+            <Link href="/account" className="nav-acct" aria-label="Your account" title={`${user.name}: your account`}>
+              {user.photo
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img className="avatar" src={user.photo} alt="" referrerPolicy="no-referrer" />
+                : <span className="avatar">{user.name[0]?.toUpperCase()}</span>}
+            </Link>
             <button className="icon-btn nav-acct" onClick={logout} aria-label="Sign out"><LogOut size={16} /></button>
           </>
         ) : (
@@ -139,6 +141,7 @@ export default function TopNav() {
             {user ? (
               <>
                 <span className="ns-xp"><Zap size={14} color="var(--amber)" fill="var(--amber)" /> <b>{user.xp.toLocaleString()}</b> XP · <b>{done}</b>/{total} episodes</span>
+                <Link className="btn btn-ghost btn-sm" href="/account" onClick={close}><UserIcon size={15} /> Account</Link>
                 <button className="btn btn-ghost btn-sm" onClick={() => { close(); logout(); }}><LogOut size={15} /> Sign out</button>
               </>
             ) : (

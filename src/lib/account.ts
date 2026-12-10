@@ -44,6 +44,7 @@ type Gis = { accounts: { id: {
   initialize(o: { client_id: string; callback: (r: { credential: string }) => void; ux_mode?: string; auto_select?: boolean }): void;
   renderButton(el: HTMLElement, o: Record<string, unknown>): void;
   disableAutoSelect(): void;
+  revoke(hint: string, done?: () => void): void;
 } } };
 let gis: Promise<Gis> | null = null;
 function loadGis(): Promise<Gis> {
@@ -88,6 +89,32 @@ async function signIn(credential: string): Promise<void> {
 export async function signOutAccount(): Promise<void> {
   await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => {});
   if (gis) (await gis).accounts.id.disableAutoSelect();
+}
+
+// Delete the account: everything on the server, then everything this site keeps in this browser,
+// then EduDops's access in the learner's Google account. Throws if the server didn't delete it.
+const BROWSER_KEYS = ["devops_platform_user", "edudops-interview-v1"];
+export async function deleteAccount(): Promise<void> {
+  const uid = accountsEnabled ? getUser()?.uid : undefined; // browser-only profiles have nothing on the server
+  if (uid) {
+    const res = await fetch("/api/me", {
+      method: "DELETE", credentials: "same-origin",
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ confirm: "DELETE" }),
+    });
+    if (!res.ok) throw new Error(res.status === 401 ? "signed out" : "delete failed");
+  }
+
+  for (const k of Object.keys(localStorage)) {
+    if (BROWSER_KEYS.includes(k) || k.startsWith("edudops-lab-")) localStorage.removeItem(k);
+  }
+  window.dispatchEvent(new Event("edudops:user"));
+  if (uid) {
+    try {
+      const google = await loadGis();
+      google.accounts.id.disableAutoSelect();
+      await new Promise<void>((done) => { google.accounts.id.revoke(uid, done); setTimeout(done, 4000); });
+    } catch { /* Google script blocked: the account data is gone anyway */ }
+  }
 }
 
 // On page load: refresh from the server, so progress made on other devices shows up here.

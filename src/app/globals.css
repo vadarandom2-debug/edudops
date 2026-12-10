@@ -311,7 +311,7 @@ html.js [data-reveal].in { opacity: 1; transform: none; }
 .ns-labs small { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .72); }
 .ns-labs > svg { margin-left: auto; flex-shrink: 0; }
 .ns-labs-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, .14); flex-shrink: 0; }
-.ns-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px 2px; }
+.ns-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px 2px; }
 .ns-xp { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-2); }
 .ns-xp b { color: var(--ink); }
 .ns-foot .btn-ghost { display: inline-flex; align-items: center; gap: 6px; }

@@ -10,7 +10,7 @@ export default function ViewCount({ className, prefix }: { className?: string; p
   useEffect(() => { getViews().then(setViews); }, []);
   if (views === null) return null;
   return (
-    <>{prefix}<span className={className} title="Total site views">
+    <>{prefix}<span className={className} title="Total site views" style={{ whiteSpace: "nowrap" }}>
       <Eye size={14} aria-hidden style={{ verticalAlign: "-2px", marginRight: 6 }} />
       {views.toLocaleString("en-IN")} views
     </span></>

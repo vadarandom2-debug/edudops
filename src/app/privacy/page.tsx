@@ -51,7 +51,7 @@ export default function PrivacyPage() {
       <h2>3. Your consent</h2>
       <p>
         By signing in with Google, you consent to us processing the personal data listed above for those purposes (Section 6,
-        DPDP Act). You can withdraw your consent at any time by asking us to delete your account (see section 9). Withdrawing
+        DPDP Act). You can withdraw your consent at any time by deleting your account (see section 9). Withdrawing
         doesn&apos;t affect processing done before it. Without an account, you can keep using every lesson, lab and tool.
       </p>
 
@@ -110,8 +110,14 @@ export default function PrivacyPage() {
         <li>have your grievances addressed by our Grievance Officer (section 11).</li>
       </ul>
       <p>
-        Email {mailto(g.email)} from the address linked to your account. You can also remove EduDops&apos; access in your
-        {" "}{ext("https://myaccount.google.com/connections", "Google account settings")}.
+        <strong>To delete your account yourself:</strong> sign in, open <Link href="/account">your Account page</Link> (click your
+        photo at the top), and choose <em>Delete my account</em>. This immediately and permanently deletes your profile, all
+        progress and XP, every saved lab and your sign-in sessions on all devices, clears EduDops data from that browser, and
+        removes EduDops from your Google account&apos;s connected apps.
+      </p>
+      <p>
+        For anything else, email {mailto(g.email)} from the address linked to your account. You can also remove EduDops&apos;
+        access in your {ext("https://myaccount.google.com/connections", "Google account settings")}.
       </p>
 
       <h2>10. Children</h2>
