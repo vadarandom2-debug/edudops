@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/app/fonts.css"; // served from edudops.com, no Google Fonts requests
 import "@/app/globals.css";
 import { THEME_INIT_SCRIPT } from "@/components/ThemeToggle";
 import SiteShell from "@/components/site/SiteShell";
@@ -19,12 +20,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Lexend:wght@400..800&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..700&family=Atkinson+Hyperlegible+Mono:wght@400..700&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@1,700..900&family=Outfit:wght@500;800&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body>
         <SiteShell>{children}</SiteShell>

@@ -1,7 +1,8 @@
-// Real tech icons from TechIcons.dev (hosted at icon.icepanel.io)
+// Real tech icons from TechIcons.dev (originally hosted at icon.icepanel.io)
 // Attribution: https://techicons.dev · CC-BY license
+// Served from edudops.com itself (public/tech-icons), so visitors' browsers never contact a third party.
 
-const CDN = "https://icon.icepanel.io/Technology";
+const CDN = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/tech-icons`;
 
 export type TechIcon = {
   src: string;
@@ -14,93 +15,93 @@ export type TechIcon = {
 // All confirmed URLs from techicons.dev
 export const TECH_ICONS: Record<string, TechIcon> = {
   bash: {
-    src: `${CDN}/png-shadow-512/Bash.png`,
+    src: `${CDN}/Bash.png`,
     alt: "Bash",
     color: "#4EAA25",
     bg: "rgba(78,170,37,0.1)",
     invert: true,
   },
   git: {
-    src: `${CDN}/svg/Git.svg`,
+    src: `${CDN}/Git.svg`,
     alt: "Git",
     color: "#F05032",
     bg: "rgba(240,80,50,0.1)",
   },
   github: {
-    src: `${CDN}/png-shadow-512/GitHub.png`,
+    src: `${CDN}/GitHub.png`,
     alt: "GitHub",
     color: "#e2e8f0",
     bg: "rgba(255,255,255,0.08)",
     invert: true,
   },
   linux: {
-    src: `${CDN}/png-shadow-512/Linux.png`,
+    src: `${CDN}/Linux.png`,
     alt: "Linux",
     color: "#FFB800",
     bg: "rgba(255,184,0,0.1)",
   },
   "github-actions": {
-    src: `${CDN}/svg/GitHub-Actions.svg`,
+    src: `${CDN}/GitHub-Actions.svg`,
     alt: "GitHub Actions",
     color: "#2088FF",
     bg: "rgba(32,136,255,0.1)",
   },
   docker: {
-    src: `${CDN}/svg/Docker.svg`,
+    src: `${CDN}/Docker.svg`,
     alt: "Docker",
     color: "#2496ED",
     bg: "rgba(36,150,237,0.1)",
   },
   kubernetes: {
-    src: `${CDN}/svg/Kubernetes.svg`,
+    src: `${CDN}/Kubernetes.svg`,
     alt: "Kubernetes",
     color: "#326CE5",
     bg: "rgba(50,108,229,0.1)",
   },
   argocd: {
-    src: `${CDN}/svg/Argo-CD.svg`,
+    src: `${CDN}/Argo-CD.svg`,
     alt: "Argo CD",
     color: "#EF7B4D",
     bg: "rgba(239,123,77,0.1)",
   },
   prometheus: {
-    src: `${CDN}/svg/Prometheus.svg`,
+    src: `${CDN}/Prometheus.svg`,
     alt: "Prometheus",
     color: "#E6522C",
     bg: "rgba(230,82,44,0.1)",
   },
   grafana: {
-    src: `${CDN}/svg/Grafana.svg`,
+    src: `${CDN}/Grafana.svg`,
     alt: "Grafana",
     color: "#F46800",
     bg: "rgba(244,104,0,0.1)",
   },
   python: {
-    src: `${CDN}/svg/Python.svg`,
+    src: `${CDN}/Python.svg`,
     alt: "Python",
     color: "#3776AB",
     bg: "rgba(55,118,171,0.1)",
   },
   azure: {
-    src: `${CDN}/svg/Azure.svg`,
+    src: `${CDN}/Azure.svg`,
     alt: "Azure",
     color: "#0078D4",
     bg: "rgba(0,120,212,0.1)",
   },
   "azure-devops": {
-    src: `${CDN}/svg/Azure-Devops.svg`,
+    src: `${CDN}/Azure-Devops.svg`,
     alt: "Azure DevOps",
     color: "#0078D4",
     bg: "rgba(0,120,212,0.1)",
   },
   terraform: {
-    src: `${CDN}/svg/HashiCorp-Terraform.svg`,
+    src: `${CDN}/HashiCorp-Terraform.svg`,
     alt: "Terraform",
     color: "#7B42BC",
     bg: "rgba(123,66,188,0.1)",
   },
   ansible: {
-    src: `${CDN}/png-shadow-512/Ansible.png`,
+    src: `${CDN}/Ansible.png`,
     alt: "Ansible",
     color: "#EE0000",
     bg: "rgba(238,0,0,0.1)",

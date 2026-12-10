@@ -89,12 +89,12 @@ export default function PrivacyPage() {
       <h2>7. Who processes your data, and where</h2>
       <ul>
         <li><strong>Cloudflare, Inc.</strong> hosts the site and the account database (Cloudflare D1, located in Western Europe). {ext("https://www.cloudflare.com/privacypolicy/", "Privacy policy")}.</li>
-        <li><strong>Google LLC</strong> provides the sign-in service, and the fonts used on the site (Google Fonts).</li>
-        <li><strong>IcePanel</strong> (<code>icon.icepanel.io</code>) serves the technology logos shown on the site.</li>
+        <li><strong>Google LLC</strong> provides the sign-in service. Google&apos;s sign-in script loads only when you choose to sign in.</li>
         <li><strong>Cloudflare DNS</strong> (<code>cloudflare-dns.com</code>) receives the domain name you enter in the DNS Lookup tool. Every other tool runs only in your browser.</li>
       </ul>
       <p>
-        Loading the fonts and logos sends your IP address to those providers. Your data is stored and processed outside India,
+        The site&apos;s fonts and technology logos are served from edudops.com itself, so viewing pages doesn&apos;t contact any
+        other company. Your data is stored and processed outside India,
         which the DPDP Act permits (Section 16) for countries not restricted by the Government of India. We don&apos;t share
         your personal data with anyone else, except where the law requires it.
       </p>
