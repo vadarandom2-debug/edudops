@@ -7,10 +7,12 @@ import AuthModal from "@/components/AuthModal";
 import { onAuthRequest } from "@/lib/auth";
 import { startAccount } from "@/lib/account";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { THEME_INIT_SCRIPT } from "@/components/ThemeToggle";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const [showAuth, setShowAuth] = useState(false);
+  const bare = usePathname()?.startsWith("/coming-soon"); // the launch countdown has no menu or footer
 
   useEffect(() => onAuthRequest(() => setShowAuth(true)), []);
   // Signed in with Google before? Pull in progress made on other devices.
@@ -30,9 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <TopNav />
+        {!bare && <TopNav />}
         <main>{children}</main>
-        <footer className="footer">
+        {!bare && <footer className="footer">
           <div className="container footer-inner">
             <span>
               EduDops · Season 01 · DevOps → GitOps → AI
@@ -45,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {" · "}<Link href="/terms">Terms</Link>
             </span>
           </div>
-        </footer>
+        </footer>}
         {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
       </body>
     </html>
