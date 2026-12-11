@@ -103,7 +103,7 @@ export default function ComingSoon() {
           <TypingTerminal />
         </div>
 
-        <p className="ln-date">Going live <b>12 · 12 · 2026</b> <span>· {Math.round(progress * 100)}% deployed</span></p>
+        <p className="ln-date">Going live <b>12 · 12 · 2026</b> <b>6:30 PM IST</b> <span>· {Math.round(progress * 100)}% deployed</span></p>
       </div>
 
       <div className="ln-marquee" aria-hidden>
