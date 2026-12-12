@@ -3,7 +3,8 @@
 import catalog from "./catalog.json";
 import { GOOGLE_CLIENT_ID } from "../src/lib/accounts-config";
 
-export type Env = { DB: D1Database };
+// ADMIN_EMAILS: Pages secret, comma-separated Google emails allowed to open /admin (never stored in the repo).
+export type Env = { DB: D1Database; ADMIN_EMAILS?: string };
 export type Ctx = EventContext<Env, string, unknown>;
 
 export const ITEMS: Record<string, number> = catalog.items;
@@ -71,6 +72,16 @@ export async function sessionUser(env: Env, req: Request): Promise<string | null
 export async function endSession(env: Env, req: Request): Promise<void> {
   const token = cookieToken(req);
   if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(token)).run();
+}
+
+/** The signed-in user's id if their email is on the ADMIN_EMAILS list, else null. */
+export async function adminUser(env: Env, req: Request): Promise<string | null> {
+  const uid = await sessionUser(env, req);
+  if (!uid) return null;
+  const allowed = (env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (!allowed.length) return null;
+  const email = await env.DB.prepare("SELECT email FROM users WHERE id = ?").bind(uid).first<string>("email");
+  return email && allowed.includes(email.toLowerCase()) ? uid : null;
 }
 
 // ── progress ─────────────────────────────────────────────
