@@ -1,5 +1,7 @@
 // Keeps one official address for search engines: edudops.pages.dev and www.edudops.com
 // redirect to https://edudops.com, and per-deploy preview addresses (abc123.edudops.pages.dev) are "noindex".
+// Functions only run for "/" and "/api/*" (public/_routes.json), so every other request is a free static file
+// and doesn't count towards the daily Functions limit. public/_headers marks all pages.dev pages "noindex".
 const MAIN_HOST = "edudops.com";
 const ALIASES = new Set(["edudops.pages.dev", "www.edudops.com"]);
 

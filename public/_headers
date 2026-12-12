@@ -1,0 +1,7 @@
+# Keep the pages.dev copies of the site (edudops.pages.dev and each deploy preview) out of search results.
+# Served as a static rule, so it costs no Functions requests.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
