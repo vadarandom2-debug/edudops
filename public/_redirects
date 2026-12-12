@@ -1,2 +1,6 @@
 # Old GoDaddy parking page address
 /lander / 301
+
+# The launch countdown is gone; old shared links go to the home page
+/coming-soon / 301
+/coming-soon/* / 301

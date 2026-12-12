@@ -3,7 +3,6 @@
 // The interactive parts around every page: top bar, footer, sign-in box, account sync.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import TopNav from "@/components/TopNav";
 import AuthModal from "@/components/AuthModal";
 import ViewCount from "@/components/ViewCount";
@@ -12,7 +11,6 @@ import { startAccount } from "@/lib/account";
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const [showAuth, setShowAuth] = useState(false);
-  const bare = usePathname()?.startsWith("/coming-soon"); // the launch countdown has no menu or footer
 
   useEffect(() => onAuthRequest(() => setShowAuth(true)), []);
   // Signed in with Google before? Pull in progress made on other devices.
@@ -20,9 +18,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {!bare && <TopNav />}
+      <TopNav />
       <main>{children}</main>
-      {!bare && <footer className="footer">
+      <footer className="footer">
         <div className="container footer-inner">
           <span>
             EduDops · Season 01 · DevOps → GitOps → AI
@@ -36,7 +34,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             <ViewCount prefix=" · " />
           </span>
         </div>
-      </footer>}
+      </footer>
       {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
     </>
   );
