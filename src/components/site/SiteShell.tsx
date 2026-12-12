@@ -34,6 +34,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             {" · "}<Link href="/privacy">Privacy</Link>
             {" · "}<Link href="/terms">Terms</Link>
             <ViewCount prefix=" · " />
+            {" · "}Developed by <a href="https://x.com/shiva4tdp" target="_blank" rel="noopener noreferrer">@shiva4tdp</a>
           </span>
         </div>
       </footer>
