@@ -84,6 +84,22 @@ export async function adminUser(env: Env, req: Request): Promise<string | null> 
   return email && allowed.includes(email.toLowerCase()) ? uid : null;
 }
 
+// ── last active: IP address and approximate location ─────
+
+type CfGeo = { city?: string; region?: string; country?: string };
+const clip = (v: unknown, n: number) => (typeof v === "string" && v ? v.slice(0, n) : null);
+
+/** Record when and from where (IP + Cloudflare's approximate city/region/country) an account was last used.
+ *  Writes at most once every 5 minutes per account, unless the IP changed. */
+export async function touchUser(env: Env, req: Request, userId: string): Promise<void> {
+  const ip = clip(req.headers.get("cf-connecting-ip"), 64);
+  const geo = ((req as Request & { cf?: CfGeo }).cf ?? {}) as CfGeo;
+  await env.DB.prepare(
+    `UPDATE users SET last_active = datetime('now'), last_ip = ?, last_city = ?, last_region = ?, last_country = ?
+     WHERE id = ? AND (last_active IS NULL OR last_active < datetime('now', '-5 minutes') OR last_ip IS NOT ?)`,
+  ).bind(ip, clip(geo.city, 80), clip(geo.region, 80), clip(geo.country, 8), userId, ip).run();
+}
+
 // ── progress ─────────────────────────────────────────────
 
 export async function addItems(env: Env, userId: string, items: unknown): Promise<void> {

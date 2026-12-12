@@ -12,6 +12,6 @@ export const GRIEVANCE = {
   email: "shivadevops5279@gmail.com",
 };
 
-export const LEGAL_UPDATED = "11 December 2026";
+export const LEGAL_UPDATED = "12 December 2026";
 
 export const legalIsDraft = [...Object.values(OPERATOR), ...Object.values(GRIEVANCE)].some((v) => v.startsWith("["));

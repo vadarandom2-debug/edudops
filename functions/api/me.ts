@@ -1,11 +1,12 @@
-// GET    /api/me — the signed-in learner, everything they've finished, and their XP.
+// GET    /api/me — the signed-in learner, everything they've finished, and their XP (called on each page load,
+//                 so it also records when and from where the account was last used: see touchUser).
 // DELETE /api/me — delete the account and everything stored with it (body: {"confirm": "DELETE"}).
-import { accountState, clearCookie, fail, json, readJson, sessionUser, type Ctx } from "../../server/lib";
+import { accountState, clearCookie, fail, json, readJson, sessionUser, touchUser, type Ctx } from "../../server/lib";
 
 export const onRequestGet = async ({ request, env }: Ctx) => {
   const uid = await sessionUser(env, request);
   if (!uid) return fail(401, "not signed in");
-  const state = await accountState(env, uid);
+  const [state] = await Promise.all([accountState(env, uid), touchUser(env, request, uid)]);
   return state ? json(state) : fail(401, "not signed in");
 };
 

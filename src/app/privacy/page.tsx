@@ -44,6 +44,7 @@ export default function PrivacyPage() {
           <tbody>
             <tr><td>Connection data when you visit (IP address, time, page, browser)</td><td>Deliver the site and protect it from attacks</td><td>Short-term logs at our hosting provider</td></tr>
             <tr><td>Google account ID, name, email, profile photo</td><td>Create and run your EduDops account</td><td>Until you delete your account</td></tr>
+            <tr><td>When you last used your account, from which IP address, and the approximate city, region and country that IP address points to (worked out by our hosting provider, Cloudflare)</td><td>Keep accounts secure, spot misuse, and understand where our learners are</td><td>Only the latest visit is kept, replaced each time; deleted when you delete your account</td></tr>
             <tr><td>Finished lessons and lab missions, XP</td><td>Track your progress across devices</td><td>Until you delete your account</td></tr>
             <tr><td>Saved lab sessions (terminal history, lab files, missions)</td><td>Let you resume a lab on any device</td><td>Until you delete your account</td></tr>
             <tr><td>Sign-in session cookie</td><td>Keep you signed in</td><td>60 days, or until you sign out</td></tr>

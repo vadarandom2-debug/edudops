@@ -10,6 +10,7 @@ import { useUser } from "@/lib/useUser";
 
 type Learner = {
   name: string; email: string; photo: string | null; created_at: string; last_seen: string | null;
+  last_active: string | null; last_ip: string | null; last_city: string | null; last_region: string | null; last_country: string | null;
   xp: number; lessons: number; missions: number; labs: number;
 };
 type State = { kind: "loading" } | { kind: "signed-out" } | { kind: "denied" } | { kind: "error" } | { kind: "ok"; users: Learner[]; now: string };
@@ -18,11 +19,17 @@ type State = { kind: "loading" } | { kind: "signed-out" } | { kind: "denied" } |
 const toDate = (s: string) => new Date(s.replace(" ", "T") + "Z");
 const IST = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 const when = (s: string | null) => (s ? IST.format(toDate(s)) : "—");
+const active = (u: Learner) => u.last_active ?? u.last_seen;
+
+// "IN" → "India". Location is Cloudflare's approximate guess from the IP address.
+const COUNTRY = new Intl.DisplayNames(["en"], { type: "region" });
+const countryName = (c: string | null) => { if (!c) return ""; try { return COUNTRY.of(c) ?? c; } catch { return c; } };
+const place = (u: Learner) => [u.last_city, u.last_region, countryName(u.last_country)].filter(Boolean).join(", ");
 
 function csv(users: Learner[]): string {
   const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const head = ["Name", "Email", "Signed up (UTC)", "Last sign-in (UTC)", "XP", "Lessons", "Lab missions", "Saved labs"];
-  return [head, ...users.map((u) => [u.name, u.email, u.created_at, u.last_seen ?? "", u.xp, u.lessons, u.missions, u.labs])]
+  const head = ["Name", "Email", "Signed up (UTC)", "Last active (UTC)", "Last IP", "Last location", "XP", "Lessons", "Lab missions", "Saved labs"];
+  return [head, ...users.map((u) => [u.name, u.email, u.created_at, active(u) ?? "", u.last_ip ?? "", place(u), u.xp, u.lessons, u.missions, u.labs])]
     .map((r) => r.map(cell).join(",")).join("\n");
 }
 
@@ -49,7 +56,7 @@ export default function AdminPage() {
   const users = state.kind === "ok" ? state.users : [];
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return t ? users.filter((u) => u.name.toLowerCase().includes(t) || u.email.toLowerCase().includes(t)) : users;
+    return t ? users.filter((u) => [u.name, u.email, u.last_ip ?? "", place(u)].some((v) => v.toLowerCase().includes(t))) : users;
   }, [users, q]);
 
   const stats = useMemo(() => {
@@ -60,7 +67,7 @@ export default function AdminPage() {
       total: users.length,
       today: users.filter((u) => within(u.created_at, 1)).length,
       week: users.filter((u) => within(u.created_at, 7)).length,
-      active: users.filter((u) => within(u.last_seen, 7)).length,
+      active: users.filter((u) => within(active(u), 7)).length,
     };
   }, [state, users]);
 
@@ -97,13 +104,13 @@ export default function AdminPage() {
         <div><b>{stats!.total.toLocaleString()}</b><span>Total sign-ups</span></div>
         <div><b>{stats!.today.toLocaleString()}</b><span>Last 24 hours</span></div>
         <div><b>{stats!.week.toLocaleString()}</b><span>Last 7 days</span></div>
-        <div><b>{stats!.active.toLocaleString()}</b><span>Signed in, last 7 days</span></div>
+        <div><b>{stats!.active.toLocaleString()}</b><span>Active, last 7 days</span></div>
       </div>
 
       <div className="adm-bar">
         <label className="adm-search">
           <Search size={16} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or email" aria-label="Search name or email" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, IP or place" aria-label="Search name, email, IP or place" />
         </label>
         <button className="btn" onClick={download} disabled={!shown.length}><Download size={16} /> Download CSV</button>
       </div>
@@ -114,7 +121,7 @@ export default function AdminPage() {
         <div className="adm-table-wrap">
           <table className="adm-table">
             <thead>
-              <tr><th>#</th><th>Learner</th><th>Signed up</th><th>Last sign-in</th><th className="num">XP</th><th className="num">Lessons</th><th className="num">Missions</th></tr>
+              <tr><th>#</th><th>Learner</th><th>Signed up</th><th>Last active</th><th>IP · location</th><th className="num">XP</th><th className="num">Lessons</th><th className="num">Missions</th></tr>
             </thead>
             <tbody>
               {shown.map((u, i) => (
@@ -130,7 +137,12 @@ export default function AdminPage() {
                     </div>
                   </td>
                   <td>{when(u.created_at)}</td>
-                  <td>{when(u.last_seen)}</td>
+                  <td>{when(active(u))}</td>
+                  <td>
+                    {u.last_ip
+                      ? <div className="adm-where"><code>{u.last_ip}</code><span>{place(u) || "Unknown place"}</span></div>
+                      : <span className="dim">Not yet</span>}
+                  </td>
                   <td className="num">{u.xp.toLocaleString()}</td>
                   <td className="num">{u.lessons}</td>
                   <td className="num">{u.missions}</td>
@@ -140,7 +152,7 @@ export default function AdminPage() {
           </table>
         </div>
       )}
-      <p className="dim adm-foot">Times are India time (IST). Showing {shown.length.toLocaleString()} of {users.length.toLocaleString()}.</p>
+      <p className="dim adm-foot">Times are India time (IST). IP and place are from each learner&apos;s latest visit; the place is approximate. Showing {shown.length.toLocaleString()} of {users.length.toLocaleString()}.</p>
     </section>
   );
 }

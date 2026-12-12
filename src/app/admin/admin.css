@@ -1,5 +1,5 @@
 /* Admin: sign-ups list (owner only) */
-.adm { max-width: 1100px; padding-top: 56px; padding-bottom: 48px; }
+.adm { max-width: 1280px; padding-top: 56px; padding-bottom: 48px; }
 .adm h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem, 6vw, 3.2rem); letter-spacing: -0.05em; line-height: 1; margin: 18px 0 24px; }
 .adm > .muted { margin-bottom: 20px; max-width: 52ch; line-height: 1.6; }
 
@@ -26,6 +26,9 @@
 .adm-who b { color: var(--ink); font-size: 14px; }
 .adm-who a { color: var(--ink-3); font-size: 13px; }
 .adm-who a:hover { color: var(--ink); text-decoration: underline; }
+.adm-where { display: flex; flex-direction: column; gap: 2px; }
+.adm-where code { font-family: var(--font-mono); font-size: 13px; color: var(--ink); }
+.adm-where span { font-size: 13px; color: var(--ink-3); }
 .adm-empty { padding: 28px 0; }
 .adm-foot { margin-top: 12px; font-size: 13px; }
 
