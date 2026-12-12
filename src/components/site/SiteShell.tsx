@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import TopNav from "@/components/TopNav";
+import LogoIntro from "@/components/site/LogoIntro";
 import AuthModal from "@/components/AuthModal";
 import ViewCount from "@/components/ViewCount";
 import { onAuthRequest } from "@/lib/auth";
@@ -18,6 +19,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <LogoIntro />
       <TopNav />
       <main>{children}</main>
       <footer className="footer">
