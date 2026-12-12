@@ -1,6 +1,6 @@
 // GET  /api/views — the site's total view count.
-// POST /api/views — count one visit and return the new total. The browser sends this once per tab
-// visit (see src/lib/views.ts). Nothing about the visitor is stored, only the running total.
+// POST /api/views — count one page view and return the new total. The browser sends this for every
+// page opened (see src/lib/views.ts). Nothing about the visitor is stored, only the running total.
 import { fail, json, type Ctx } from "../../server/lib";
 
 const read = async (env: Ctx["env"]) =>

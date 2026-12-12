@@ -1,15 +1,15 @@
 // Site view counter (Cloudflare build only: other builds have no API, so they show nothing).
+// Counts every page opened, including moves between pages inside the site, like Cloudflare's page views.
 import { accountsEnabled } from "./account";
 
-const KEY = "edudops-view-counted"; // sessionStorage: one count per tab visit, gone when the tab closes
-let pending: Promise<number | null> | null = null;
+let lastPath: string | null = null; // the page already counted, so re-renders don't count it twice
+let pending: Promise<number | null> = Promise.resolve(null);
 
-export function getViews(): Promise<number | null> {
+export function countPageView(path: string): Promise<number | null> {
   if (!accountsEnabled || typeof window === "undefined") return Promise.resolve(null);
-  if (pending) return pending; // footer and countdown page share one request
-  let first = false;
-  try { first = !sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, "1"); } catch { /* private mode */ }
-  pending = fetch("/api/views", { method: first ? "POST" : "GET" })
+  if (path === lastPath) return pending;
+  lastPath = path;
+  pending = fetch("/api/views", { method: "POST" })
     .then((r) => (r.ok ? r.json() : null))
     .then((d: { views?: number } | null) => (typeof d?.views === "number" ? d.views : null))
     .catch(() => null);
