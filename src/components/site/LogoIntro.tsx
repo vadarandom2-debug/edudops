@@ -41,7 +41,9 @@ export default function LogoIntro() {
       const target = document.querySelector<SVGElement>(".nav .logo .pm");
       const t = target?.getBoundingClientRect();
       anims.push(cover.current!.querySelector(".intro-bg")!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FLY_MS - 300, delay: 250, easing: "ease-in", fill: "forwards" }));
-      anims.push(cover.current!.querySelector(".intro-word")!.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(12px)" }], { duration: 300, fill: "forwards" }));
+      cover.current!.querySelectorAll(".intro-word, .intro-shadow, .intro-note").forEach((el) => {
+        anims.push(el.animate([{ opacity: 0 }], { duration: 250, fill: "forwards" }));
+      });
       if (!t || !t.width) { timers.push(window.setTimeout(finish, FLY_MS)); return; }
       const b = bird.current!.getBoundingClientRect();
       const dx = t.left + t.width / 2 - (b.left + b.width / 2);
